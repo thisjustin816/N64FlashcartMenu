@@ -328,6 +328,18 @@ static void set_save_type (menu_t *menu, void *arg) {
     menu->browser.reload = true;
 }
 
+static void open_save_picker (menu_t *menu, void *arg) {
+    (void)arg;
+
+    if (rom_info_get_save_type(&menu->load.rom_info) == SAVE_TYPE_NONE) {
+        menu_show_error(menu, "This ROM doesn't use a save file");
+        menu->browser.reload = true;
+        return;
+    }
+
+    menu->next_mode = MENU_MODE_SAVE_PICKER;
+}
+
 static void set_tv_type (menu_t *menu, void *arg) {
     rom_tv_type_t tv_type = (rom_tv_type_t) (arg);
     rom_err_t err = rom_config_override_tv_type(menu->load.rom_path, &menu->load.rom_info, tv_type);
@@ -595,6 +607,7 @@ static component_context_menu_t set_clear_rdram_options_menu = {
 static component_context_menu_t options_context_menu = { .list = {
     { .text = "Set CIC Type", .submenu = &set_cic_type_context_menu },
     { .text = "Set Save Type", .submenu = &set_save_type_context_menu },
+    { .text = "Select Save File", .action = open_save_picker },
     { .text = "Set TV Type", .submenu = &set_tv_type_context_menu },
 #ifdef FEATURE_AUTOLOAD_ROM_ENABLED
     { .text = "Set ROM to autoload", .action = set_autoload_type },

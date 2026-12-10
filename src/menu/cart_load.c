@@ -93,6 +93,17 @@ char *cart_load_convert_error_message (cart_load_err_t err) {
     }
 }
 
+path_t *cart_load_get_save_path (menu_t *menu) {
+    path_t *path = path_clone(menu->load.rom_path);
+
+    path_ext_replace(path, "sav");
+    if (menu->settings.use_saves_folder) {
+        path_push_subdir(path, SAVE_DIRECTORY_NAME);
+    }
+
+    return path;
+}
+
 /**
  * @brief Load an N64 ROM and its save file.
  * 
