@@ -8,6 +8,16 @@ on:
       - created
   workflow_dispatch:
 
+env:
+  # Name used for this fork's releases so they can't be confused with upstream's.
+  # The files inside the package keep their original names (menu.bin, sc64menu.n64, ...)
+  # because the flashcarts and the menu's file browser expect exactly those names.
+  RELEASE_NAME: N64FlashcartMenu-jb
+  # Same scheme as upstream's tags (0.3.10 was the latest at time of writing).
+  # This fork's save-file selector is a new feature, so the minor version is bumped.
+  # Bump this when releasing; it is shown on the Credits screen as "<version>-jb".
+  VERSION: 0.4.0
+
 jobs:
   build-menu:
     runs-on: ubuntu-latest
@@ -37,7 +47,7 @@ jobs:
           push: ${{ github.repository_owner == 'n64brew' && 'filter' || 'never' }}
           refFilterForPush: refs/heads/main
           runCmd: |
-            make all -j
+            make all -j MENU_VERSION=${{ env.VERSION }}-jb
         env:
           FLAGS: -DNDEBUG
 
@@ -79,38 +89,35 @@ jobs:
           name: SC64
           path: ./output/sc64menu.n64
 
+      - name: Package release files
+        run: |
+          cd output
+          zip "../${{ env.RELEASE_NAME }}-${{ env.VERSION }}.zip" N64FlashcartMenu.n64 menu.bin sc64menu.n64 OS64.v64 OS64P.v64 menu.n64
+
     # tag releases to main as draft releases
       - name: Upload draft release
         uses: softprops/action-gh-release@v3
         if: github.ref == 'refs/heads/main'
         with:
           draft: true
+          name: ${{ env.RELEASE_NAME }} ${{ env.VERSION }}
           # tag_name: 'V0.X.${{ github.event.release.tag_name }}'
           body_path: ${{ github.workspace }}/CHANGELOG.md
           make_latest: false
           prerelease: false
           files: |
-            ./output/N64FlashcartMenu.n64
-            ./output/menu.bin
-            # ./output/OS64.v64
-            # ./output/OS64P.v64
-            # ./output/menu.n64
-            ./output/sc64menu.n64
+            ./${{ env.RELEASE_NAME }}-${{ env.VERSION }}.zip
         continue-on-error: true
 
       - name: Upload rolling alpha-release
         uses: softprops/action-gh-release@v3
         if: github.ref == 'refs/heads/develop'
         with:
-          name: 'Rolling alpha-release'
+          name: '${{ env.RELEASE_NAME }} rolling alpha-release'
           body: Experimental alpha-release built from latest commit on `develop` branch. Check the commit history for more details.
           target_commitish: develop
-          tag_name: 'rolling_pre-release'
+          tag_name: '${{ env.RELEASE_NAME }}-rolling'
           prerelease: true
           files: |
-            ./output/N64FlashcartMenu.n64
-            ./output/menu.bin
-            ./output/OS64.v64
-            ./output/OS64P.v64
-            ./output/sc64menu.n64
+            ./${{ env.RELEASE_NAME }}-${{ env.VERSION }}.zip
         continue-on-error: true
