@@ -5,7 +5,8 @@
  */
 
 #include <string.h>
-#include <libdragon.h>
+#include <rdk.h>
+#include <miniz.h>
 #include "cart_load.h"
 #include "ini_parser.h"
 #include "path.h"
@@ -49,6 +50,20 @@ static bool create_saves_subdirectory (path_t *path) {
 }
 
 /**
+ * @brief Create the folder a save file will be written to.
+ * 
+ * @param save_path Pointer to the full path of the save file.
+ * @return true if an error occurred, false otherwise.
+ */
+static bool create_save_directory (path_t *save_path) {
+    path_t *save_folder_path = path_clone(save_path);
+    path_pop(save_folder_path);
+    bool error = directory_create(path_get(save_folder_path));
+    path_free(save_folder_path);
+    return error;
+}
+
+/**
  * @brief Convert the ROM save type to the flashcart save type.
  * 
  * @param save_type The ROM save type.
@@ -65,6 +80,36 @@ static flashcart_save_type_t convert_save_type (rom_save_type_t save_type) {
         case SAVE_TYPE_FLASHRAM_PKST2: return FLASHCART_SAVE_TYPE_FLASHRAM_PKST2;
         default: return FLASHCART_SAVE_TYPE_NONE;
     }
+}
+
+static path_t *create_patch_save_path(path_t *patch_path, path_t *rom_path) {
+    mz_ulong identity = mz_crc32(0, NULL, 0);
+    identity = mz_crc32(identity, (const uint8_t *)path_get(rom_path), strlen(path_get(rom_path)));
+    identity = mz_crc32(identity, (const uint8_t *)path_get(patch_path), strlen(path_get(patch_path)));
+
+    const char *patch_filename = path_last_get(patch_path);
+    const char *extension = strrchr(patch_filename, '.');
+    size_t stem_length = extension ? (size_t)(extension - patch_filename) : strlen(patch_filename);
+    size_t max_stem_length = 255 - 1 - 8 - 5;
+    if (stem_length > max_stem_length) stem_length = max_stem_length;
+    while (stem_length > 0 && (patch_filename[stem_length] & 0xC0) == 0x80) {
+        stem_length--;
+    }
+
+    char save_filename[256];
+    snprintf(
+        save_filename,
+        sizeof(save_filename),
+        "%.*s-%08lX.sav",
+        (int)stem_length,
+        patch_filename,
+        (unsigned long)identity
+    );
+
+    path_t *save_path = path_clone(patch_path);
+    path_pop(save_path);
+    path_push(save_path, save_filename);
+    return save_path;
 }
 
 /**
@@ -93,6 +138,17 @@ char *cart_load_convert_error_message (cart_load_err_t err) {
     }
 }
 
+path_t *cart_load_get_save_path (menu_t *menu) {
+    path_t *path = path_clone(menu->load.rom_path);
+
+    path_ext_replace(path, "sav");
+    if (menu->settings.use_saves_folder) {
+        path_push_subdir(path, SAVE_DIRECTORY_NAME);
+    }
+
+    return path;
+}
+
 /**
  * @brief Load an N64 ROM and its save file.
  * 
@@ -100,25 +156,34 @@ char *cart_load_convert_error_message (cart_load_err_t err) {
  * @param progress Progress callback function.
  * @return cart_load_err_t Error code.
  */
-cart_load_err_t cart_load_n64_rom_and_save (menu_t *menu, flashcart_progress_callback_t progress, flashcart_progress_callback_t save_progress) {
-    path_t *path = path_clone(menu->load.rom_path);
-
+cart_load_err_t cart_load_n64_rom(menu_t *menu, flashcart_progress_callback_t progress) {
     bool byte_swap = (menu->load.rom_info.endianness == ENDIANNESS_BYTE_SWAP);
-    flashcart_save_type_t save_type = convert_save_type(rom_info_get_save_type(&menu->load.rom_info));
-
-    menu->flashcart_err = flashcart_load_rom(path_get(path), byte_swap, progress);
+    menu->flashcart_err = flashcart_load_rom(path_get(menu->load.rom_path), byte_swap, progress);
     if (menu->flashcart_err != FLASHCART_OK) {
-        path_free(path);
         return CART_LOAD_ERR_ROM_LOAD_FAIL;
     }
+    return CART_LOAD_OK;
+}
 
-    path_ext_replace(path, "sav");
-    if (menu->settings.use_saves_folder) {
-        if ((save_type != FLASHCART_SAVE_TYPE_NONE) && create_saves_subdirectory(path)) {
-            path_free(path);
-            return CART_LOAD_ERR_CREATE_SAVES_SUBDIR_FAIL;
+cart_load_err_t cart_load_n64_save(
+    menu_t *menu,
+    flashcart_progress_callback_t save_progress,
+    path_t *save_identity_path
+) {
+    path_t *path;
+    flashcart_save_type_t save_type = convert_save_type(rom_info_get_save_type(&menu->load.rom_info));
+    if (save_identity_path) {
+        path = create_patch_save_path(save_identity_path, menu->load.rom_path);
+        if (menu->settings.use_saves_folder) {
+            path_push_subdir(path, SAVE_DIRECTORY_NAME);
         }
-        path_push_subdir(path, SAVE_DIRECTORY_NAME);
+    } else {
+        // The save location is decided in one place, shared with the save file picker.
+        path = cart_load_get_save_path(menu);
+    }
+    if (menu->settings.use_saves_folder && (save_type != FLASHCART_SAVE_TYPE_NONE) && create_save_directory(path)) {
+        path_free(path);
+        return CART_LOAD_ERR_CREATE_SAVES_SUBDIR_FAIL;
     }
 
     if (save_progress && save_type != FLASHCART_SAVE_TYPE_NONE && !file_exists(path_get(path))) {
@@ -147,6 +212,17 @@ cart_load_err_t cart_load_n64_rom_and_save (menu_t *menu, flashcart_progress_cal
     path_free(path);
 
     return CART_LOAD_OK;
+}
+
+cart_load_err_t cart_load_n64_rom_and_save (
+    menu_t *menu,
+    flashcart_progress_callback_t progress,
+    flashcart_progress_callback_t save_progress,
+    path_t *save_identity_path
+) {
+    cart_load_err_t err = cart_load_n64_rom(menu, progress);
+    if (err != CART_LOAD_OK) return err;
+    return cart_load_n64_save(menu, save_progress, save_identity_path);
 }
 
 /**

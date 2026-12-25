@@ -39,6 +39,7 @@ typedef enum {
     MENU_MODE_CONTROLLER_PAK_DUMP_NOTE_INFO,
     MENU_MODE_FLASHCART,
     MENU_MODE_LOAD_ROM,
+    MENU_MODE_LOAD_ROM_PATCH,
     MENU_MODE_LOAD_DISK,
     MENU_MODE_LOAD_EMULATOR,
     MENU_MODE_ERROR,
@@ -47,7 +48,8 @@ typedef enum {
     MENU_MODE_FAVORITE,
     MENU_MODE_HISTORY,
     MENU_MODE_DATEL_CODE_EDITOR,
-    MENU_MODE_EXTRACT_FILE
+    MENU_MODE_EXTRACT_FILE,
+    MENU_MODE_SAVE_PICKER
 } menu_mode_t;
 
 /** @brief File entry type enumeration */
@@ -137,6 +139,10 @@ typedef struct {
         int32_t load_history_id;
         int32_t load_favorite_id;
         bool combined_disk_rom;
+        bool shadow_cpak_prepared;
+        path_t *rom_patch_path;
+        bool rom_patch_selecting_rom;
+        bool rom_patch_rom_selected;
     } load;
 
     struct {

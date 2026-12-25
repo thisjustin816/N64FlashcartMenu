@@ -95,10 +95,10 @@ Do not invoke libdragon tools directly unless debugging the build system. Prefer
 ---
 
 ## External resources & references
-- **libdragon**  
-  https://github.com/n64brew/libdragon/tree/preview  
+- **Reality Development Kit (libdragon)**
+  https://github.com/n64brew/realitydevkit/tree/main
   Primary API reference for graphics, input, filesystem, audio, and toolchain usage.  
-  Wiki: https://github.com/n64brew/libdragon/wiki
+  Wiki: https://github.com/n64brew/realitydevkit/wiki
 
 - **N64brew**  
   https://n64brew.dev/  
@@ -179,8 +179,8 @@ Do not invoke libdragon tools directly unless debugging the build system. Prefer
 ---
 
 ## Tests, formatting & debugging
-- No automated unit tests are currently present.
-- `Makefile` contains a commented-out `test` placeholder for future use.
+- Run host unit tests with `make -f tests/Makefile test test-sanitize`.
+- See `tests/README.md` for test coverage and hardware test instructions.
 - Formatting:
   - Use `make format` to apply `clang-format` across repository sources.
 - Manual runtime testing:

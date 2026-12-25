@@ -12,7 +12,7 @@ Files are made available:
 	- None.
 
 - **Bug Fixes**
-	- Fixed a crash when opening the Flashcart Info tab when no supported flashcart is detected (for example in an emulator).
+	- None.
 
 - **Documentation**
 	- None.
@@ -27,7 +27,7 @@ Files are made available:
 - None.
 
 ### Notes
-- dragonminded/libdragon was archived. As a stepping stone, the links were changed to n64brew/libdragon.
+- None.
 
 ### Current known Issues
 - SC64: Fast Rebooting a 64DD disk once will result in a blank screen. Twice will return to menu.
@@ -40,16 +40,16 @@ Files are made available:
 ## Release Notes 202x-vNext
 
 - **New Features**
-	- USB commands to manage the files on the SD card while the menu is in operation (see the developer guide).
+	- Added a "Select Save File" option to the ROM options menu. It lists the save files in the ROM's save folder so a save from a differently named copy of the ROM can be used. The chosen file is copied over the ROM's own save file, and the save it replaces is kept as a normal "(backup N)" save file that can be restored the same way.
 
 - **Bug Fixes**
-	- Avoid Flashcart Info crash without a flashcart.
+	- None.
 
 - **Documentation**
 	- None.
 
 - **Refactor**
-	- Simplify Datel cheats UX and allow opening cheat files from the browser.
+	- None.
 
 - **Other**
 	- None.
@@ -58,7 +58,42 @@ Files are made available:
 - None.
 
 ### Notes
-- dragonminded/libdragon was archived. As a stepping stone, the links were changed to n64brew/libdragon.
+- None.
+
+### Current known Issues
+- SC64: Fast Rebooting a 64DD disk once will result in a blank screen. Twice will return to menu.
+- PixelFX HDMI mods may need to be updated to latest FW to support display.
+
+### Deprecation notices
+- None.
+
+
+## Release Notes 2026-12-24 - Tagged 0.4.0
+
+- **New Features**
+	- USB commands to manage the files on the SD card while the menu is in operation (see the developer guide).
+	- Add ROM Patch support (xDelta, BPS, IPS and others).
+	- Add startup warning when SD card storage is very low (less than 100 MiB).
+	- Controller Pak Shadow support.
+
+- **Bug Fixes**
+	- Avoid Flashcart Info crash without a flashcart.
+
+- **Documentation**
+	- The website now contains documention for each version of the menu, rather than just the latest.
+
+- **Refactor**
+	- Simplify Datel cheats UX and allow opening cheat files from the browser.
+	- Improve speed of loading regional ROM's that contain full descriptions.
+
+- **Other**
+	- Experimental support for the Everdrive64 Pro.
+
+### Breaking changes
+- None.
+
+### Notes
+- dragonminded/libdragon was archived. The links and includes were changed to n64brew/realitydevkit rdk.h.
 
 ### Current known Issues
 - SC64: Fast Rebooting a 64DD disk once will result in a blank screen. Twice will return to menu.

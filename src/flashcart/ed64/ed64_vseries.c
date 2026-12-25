@@ -3,7 +3,7 @@
 #include <stdint.h>
 
 #include <fatfs/ff.h>
-#include <libdragon.h>
+#include <rdk.h>
 
 #include "utils/fs.h"
 #include "utils/utils.h"
@@ -34,6 +34,10 @@ static flashcart_firmware_version_t ed64_vseries_get_firmware_version (void) {
     //ed64_ll_get_version(&version_info.major, &version_info.minor, &version_info.revision);
 
     return version_info;
+}
+
+static const char *ed64_vseries_get_name (void) {
+    return "Series V EverDrive-64";
 }
 
 static flashcart_err_t ed64_vseries_init (void) {
@@ -101,6 +105,16 @@ static flashcart_err_t ed64_vseries_load_rom (char *rom_path, flashcart_progress
     return FLASHCART_OK;
 }
 
+static flashcart_err_t ed64_vseries_read_rom (uint32_t rom_offset, void *data, uint32_t data_size) {
+    return flashcart_read_rom_bytes(ROM_ADDRESS, MiB(64), rom_offset, data, data_size)
+        ? FLASHCART_OK : FLASHCART_ERR_ARGS;
+}
+
+static flashcart_err_t ed64_vseries_overwrite_rom (uint32_t rom_offset, const void *data, uint32_t data_size) {
+    return flashcart_overwrite_rom_bytes(ROM_ADDRESS, MiB(64), rom_offset, data, data_size)
+        ? FLASHCART_OK : FLASHCART_ERR_ARGS;
+}
+
 static flashcart_err_t ed64_vseries_load_file (char *file_path, uint32_t rom_offset, uint32_t file_offset) {
     FIL fil;
     UINT br;
@@ -153,15 +167,22 @@ static flashcart_t flashcart_ed64_vseries = {
     .init = ed64_vseries_init,
     .deinit = ed64_vseries_deinit,
     .has_feature = ed64_vseries_has_feature,
+    .get_name = ed64_vseries_get_name,
     .get_firmware_version = ed64_vseries_get_firmware_version,
+    .rom_write_capacity = MiB(64),
     .load_rom = ed64_vseries_load_rom,
+    .read_rom = ed64_vseries_read_rom,
+    .overwrite_rom = ed64_vseries_overwrite_rom,
     .load_file = ed64_vseries_load_file,
     .load_save = ed64_vseries_load_save,
     .load_64dd_ipl = NULL,
     .load_64dd_disk = NULL,
     .load_64dd_disks = NULL,
     .get_button_state = NULL,
-    .get_voltage_temperature = NULL,
+    .get_input_voltage = NULL,
+    .get_battery_voltage = NULL,
+    .get_temperature = NULL,
+    .get_diagnostics = NULL,
     .set_save_type = ed64_vseries_set_save_type,
     .set_save_writeback = NULL,
     .set_next_boot_mode = NULL,

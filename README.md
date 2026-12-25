@@ -21,11 +21,11 @@ The current state of support is:
 ### Supported
 * SummerCart64
 * 64Drive
+* EverDrive-64 Pro series (experimental, firmware 26.1014 or newer)
 
 ### Help wanted (Work in Progress)
 * EverDrive-64 (X and V series)
 * DaisyDrive
-* EverDrive-64 Pro series
 * ED64P (clones)
 
 ### Not yet planned
@@ -51,6 +51,7 @@ The current state of support is:
 * Zip archive browsing and file extraction.
 * Controller Pak backup and restore (including individual notes).
 * Game art image switching.
+* N64 ROM patch (APS, IPS, BPS, xdelta) support.
 
 
 ## Aims
@@ -88,7 +89,7 @@ Other compatible or commercial license options may be available upon request wit
 
 # Open source software and licenses used
 ## Libraries
-* [libdragon](https://github.com/n64brew/libdragon/tree/preview) - [UNLICENSE License](https://github.com/n64brew/libdragon/blob/preview/LICENSE.md)
+* [Reality Development Kit](https://github.com/n64brew/realitydevkit/tree/main) - [UNLICENSE License](https://github.com/n64brew/realitydevkit/blob/main/LICENSE.md)
 * [libspng](https://github.com/randy408/libspng) - [BSD 2-Clause License](https://github.com/randy408/libspng/blob/master/LICENSE)
 * [TJpgDec](https://elm-chan.org/fsw/tjpgd/) - [ChaN permissive license](https://elm-chan.org/fsw/tjpgd/en/appnote.html)
 * [minimp3](https://github.com/lieff/minimp3) - [CC0 1.0 Universal](https://github.com/lieff/minimp3/blob/master/LICENSE)

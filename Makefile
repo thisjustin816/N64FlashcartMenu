@@ -13,6 +13,7 @@ OUTPUT_DIR = output
 
 MENU_VERSION ?= "Preview release"
 BUILD_TIMESTAMP = "$(shell TZ='UTC' date "+%Y-%m-%d %H:%M:%S %:z")"
+LOW_SD_SPACE_THRESHOLD_BYTES ?= 104857600
 
 include $(N64_INST)/include/n64.mk
 
@@ -22,7 +23,8 @@ N64_ROM_REGIONFREE = 1
 N64_ROM_REGION = E
 N64_ROM_EXPANSIONPAK = recommended
 
-N64_CFLAGS += -iquote $(SOURCE_DIR) -iquote $(ASSETS_DIR) -I $(SOURCE_DIR)/libs -isystem $(SOURCE_DIR)/libs/miniz -flto=auto $(FLAGS)
+N64_CFLAGS += -iquote $(SOURCE_DIR) -iquote $(ASSETS_DIR) -I $(SOURCE_DIR)/libs -isystem $(SOURCE_DIR)/libs/miniz \
+	-DLOW_SD_SPACE_THRESHOLD_BYTES=$(LOW_SD_SPACE_THRESHOLD_BYTES) -flto=auto $(FLAGS)
 
 SRCS = \
 	main.c \
@@ -34,6 +36,9 @@ SRCS = \
 	flashcart/64drive/64drive.c \
 	flashcart/flashcart_utils.c \
 	flashcart/ed64/ed64_proseries.c \
+	flashcart/ed64_pro/ed64_pro.c \
+	flashcart/ed64_pro/ed64_pro_ll.c \
+	flashcart/ed64_pro/ed64_pro_rtc.c \
 	flashcart/ed64/ed64_vseries.c \
 	flashcart/ed64/ed64_vseries_ll.c \
 	flashcart/ed64/ed64_xseries.c \
@@ -50,6 +55,7 @@ SRCS = \
 	libs/tjpgd/tjpgd.c \
 	menu/ini_parser.c \
 	menu/actions.c \
+	menu/shadow_cpak.c \
 	menu/audio_player.c \
 	menu/bookkeeping.c \
 	menu/cart_load.c \
@@ -63,6 +69,12 @@ SRCS = \
 	menu/path.c \
 	menu/png_decoder.c \
 	menu/rom_info.c \
+	menu/rom_patches/common.c \
+	menu/rom_patches/ips.c \
+	menu/rom_patches/bps.c \
+	menu/rom_patches/ups.c \
+	menu/rom_patches/aps.c \
+	menu/rom_patches/xdelta.c \
 	menu/settings.c \
 	menu/sound.c \
 	menu/zip_entry_count.c \
@@ -87,6 +99,8 @@ SRCS = \
 	menu/views/load_disk.c \
 	menu/views/load_emulator.c \
 	menu/views/load_rom.c \
+	menu/views/load_rom_patch.c \
+	menu/views/save_picker.c \
 	menu/views/music_player.c \
 	menu/views/startup.c \
 	menu/views/system_info.c \
@@ -157,7 +171,7 @@ $(FILESYSTEM_DIR)/menu/sprites/%.sprite: $(ASSETS_DIR)/images/%.png
 $(BUILD_DIR)/$(PROJECT_NAME).dfs: $(FILESYSTEM)
 
 $(BUILD_DIR)/menu/views/credits.o: .FORCE
-$(BUILD_DIR)/menu/views/credits.o: FLAGS+=-DMENU_VERSION=\"$(MENU_VERSION)\" -DBUILD_TIMESTAMP=\"$(BUILD_TIMESTAMP)\"
+$(BUILD_DIR)/menu/views/credits.o: N64_CFLAGS+=-DMENU_VERSION=\"$(MENU_VERSION)\" -DBUILD_TIMESTAMP=\"$(BUILD_TIMESTAMP)\"
 
 $(BUILD_DIR)/$(PROJECT_NAME).elf: $(OBJS)
 
@@ -190,7 +204,11 @@ sc64: $(OUTPUT_DIR)/$(PROJECT_NAME).n64
 	@cp $< $(OUTPUT_DIR)/sc64menu.n64
 .PHONY: sc64
 
-all: $(OUTPUT_DIR)/$(PROJECT_NAME).n64 64drive ed64 ed64-clone sc64
+ed64-pro: $(OUTPUT_DIR)/$(PROJECT_NAME).n64
+	@cp $< $(OUTPUT_DIR)/menu.n64
+.PHONY: ed64-pro
+
+all: $(OUTPUT_DIR)/$(PROJECT_NAME).n64 64drive ed64 ed64-clone sc64 ed64-pro
 .PHONY: all
 
 clean:

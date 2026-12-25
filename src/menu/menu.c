@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <time.h>
 
-#include <libdragon.h>
+#include <rdk.h>
 
 #include "actions.h"
 #include "boot/boot.h"
@@ -22,6 +22,7 @@
 #include "jpeg_decoder.h"
 #include "png_decoder.h"
 #include "settings.h"
+#include "shadow_cpak.h"
 #include "sound.h"
 #include "usb_comm.h"
 #include "utils/fs.h"
@@ -164,6 +165,7 @@ static void menu_deinit (menu_t *menu) {
 
     path_free(menu->load.disk_slots.primary.disk_path);
     path_free(menu->load.rom_path);
+    path_free(menu->load.rom_patch_path);
     for (int i = 0; i < menu->browser.entries; i++) {
         free(menu->browser.list[i].name);
     }
@@ -208,6 +210,7 @@ static view_t menu_views[] = {
     { MENU_MODE_CONTROLLER_PAK_DUMP_NOTE_INFO, view_controller_pak_note_dump_info_init, view_controller_pak_note_dump_info_display },
     { MENU_MODE_FLASHCART, view_flashcart_info_init, view_flashcart_info_display },
     { MENU_MODE_LOAD_ROM, view_load_rom_init, view_load_rom_display },
+    { MENU_MODE_LOAD_ROM_PATCH, view_load_rom_patch_init, view_load_rom_patch_display },
     { MENU_MODE_LOAD_DISK, view_load_disk_init, view_load_disk_display },
     { MENU_MODE_LOAD_EMULATOR, view_load_emulator_init, view_load_emulator_display },
     { MENU_MODE_ERROR, view_error_init, view_error_display },
@@ -215,7 +218,8 @@ static view_t menu_views[] = {
     { MENU_MODE_FAVORITE, view_favorite_init, view_favorite_display },
     { MENU_MODE_HISTORY, view_history_init, view_history_display },
     { MENU_MODE_DATEL_CODE_EDITOR, view_datel_code_editor_init, view_datel_code_editor_display },
-    { MENU_MODE_EXTRACT_FILE, view_extract_file_init, view_extract_file_display }
+    { MENU_MODE_EXTRACT_FILE, view_extract_file_init, view_extract_file_display },
+    { MENU_MODE_SAVE_PICKER, view_save_picker_init, view_save_picker_display }
 };
 
 /**
@@ -261,6 +265,23 @@ void menu_run (boot_params_t *boot_params) {
             }
 
             while (menu->mode != menu->next_mode) {
+                bool pak_owned =
+                    menu->next_mode == MENU_MODE_BOOT ||
+                    menu->next_mode == MENU_MODE_CONTROLLER_PAKFS ||
+                    menu->next_mode == MENU_MODE_CONTROLLER_PAK_DUMP_INFO ||
+                    menu->next_mode == MENU_MODE_CONTROLLER_PAK_DUMP_NOTE_INFO;
+                bool owned_shadow_launch =
+                    menu->next_mode == MENU_MODE_BOOT &&
+                    menu->load.shadow_cpak_prepared;
+                if (pak_owned && !owned_shadow_launch &&
+                    shadow_cpak_recovery_pending(menu->storage_prefix)) {
+                    menu_show_error(
+                        menu,
+                        "Controller Pak recovery is pending\n\n"
+                        "Insert the original Controller Pak and restart the menu."
+                    );
+                    continue;
+                }
                 menu->mode = menu->next_mode;
 
                 view_t *next_view = menu_get_view(menu->next_mode);

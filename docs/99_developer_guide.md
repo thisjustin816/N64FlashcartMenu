@@ -11,7 +11,7 @@ Expected pre-requsites:
 ### A quick start video tutorial on how to set up your environment
 [![Docker Devcontainer quick start guide](http://img.youtube.com/vi/h05ufOsRgZU/0.jpg)](http://www.youtube.com/watch?v=h05ufOsRgZU "Docker Devcontainer quick start guide").
 
-#### libdragon and VSCode Intellisense
+#### Reality Development Kit and VSCode Intellisense
 Add this file to improve development
 `.vscode/c_cpp_properties.json` template:
 
@@ -186,12 +186,11 @@ To enable features that are not build by default, you can input flags as part of
 i.e. the current notible flags are:
 ```
 FEATURE_AUTOLOAD_ROM_ENABLED
-FEATURE_PATCHER_GUI_ENABLED
 BETA_SETTINGS
 FEATURE_DEPRECATED_FUNCTIONALITY
 ```
 An example build command would be:
-`make clean && FLAGS="-DFEATURE_PATCHER_GUI_ENABLED -DFEATURE_DEPRECATED_FUNCTIONALITY" make all`
+`make clean && FLAGS="-DFEATURE_AUTOLOAD_ROM_ENABLED" make all`
 
 An example that updates the menu version would be:
 `make clean && MENU_VERSION=V0.X.0 FLAGS=-DNDEBUG make all`
@@ -200,29 +199,29 @@ An example that updates the menu version would be:
 ### Update submodules
 To update to the latest version, use `git submodule update --remote` from the terminal.
 
-#### libdragon
-This repo currently uses the `preview` branch as a submodule at a specific commit.
+#### Reality Development Kit
+This repo currently uses the `main` branch as a submodule at a specific commit.
 * To ensure your local instance is building against it, use `cd ./libdragon && make clobber -j && make libdragon tools -j && make install tools-install -j && cd ..`  
 
 Or rebuild the dev container.
 
 ### Generate documentation
 Select the `N64FlashcartMenu-docbuilder` dev container.
-Run `doxygen` from the dev container terminal to generate the source documentation:
+Build the current documentation with:
 
 ```bash
-doxygen
+python3 .github/scripts/docs/build-versioned-docs.py
 ```
 
-Generated source documentation is located in the `docs/api/docs`.
+This runs Doxygen and DocFX and generates the latest website in `_site/`. A latest-only build omits the version selector.
 
-Run `docfx` from the dev container terminal to generate the full website:
+For the same versioned site produced during a main-branch deployment, include release snapshots:
 
 ```bash
-docfx docfx.json
+python3 .github/scripts/docs/build-versioned-docs.py --with-releases
 ```
 
-The full website will be generated in the `_site/` folder.
+The build automatically discovers release tags containing `docfx.json`; the version list is not maintained manually. Release snapshots are generated in `versions/<tag>/`, while the root site remains the latest `main` documentation. Each snapshot runs that tag's Doxygen configuration before DocFX, so its API reference is versioned with the manual. Main-branch and release deployments run this full build automatically; pull requests validate the latest site only.
 
 Documentation is auto-published to the `gh-pages` branch when merged with `main`. Make sure you fix the warnings before creating a PR!
 
@@ -244,5 +243,5 @@ cd docs/api/docs && jekyll serve
 
 #### Test generated website in the dev-container
 ```bash
-docfx docfx.json --serve
+python3 -m http.server 8000 --directory _site
 ```

@@ -9,7 +9,7 @@
 #include <stdint.h>
 
 #include <fatfs/ff.h>
-#include <libdragon.h>
+#include <rdk.h>
 
 #include "utils/fs.h"
 #include "utils/utils.h"
@@ -255,6 +255,10 @@ static flashcart_firmware_version_t sc64_get_firmware_version (void) {
     return version_info;
 }
 
+static const char *sc64_get_name (void) {
+    return "SummerCart64";
+}
+
 /**
  * @brief Initialize the SummerCart64.
  * 
@@ -442,6 +446,16 @@ static flashcart_err_t sc64_load_rom (char *rom_path, flashcart_progress_callbac
  * @param file_offset File offset.
  * @return flashcart_err_t Error code.
  */
+static flashcart_err_t sc64_read_rom (uint32_t rom_offset, void *data, uint32_t data_size) {
+    return flashcart_read_rom_bytes(ROM_ADDRESS, MiB(78), rom_offset, data, data_size)
+        ? FLASHCART_OK : FLASHCART_ERR_ARGS;
+}
+
+static flashcart_err_t sc64_overwrite_rom (uint32_t rom_offset, const void *data, uint32_t data_size) {
+    return flashcart_overwrite_rom_bytes(ROM_ADDRESS, MiB(78), rom_offset, data, data_size)
+        ? FLASHCART_OK : FLASHCART_ERR_ARGS;
+}
+
 static flashcart_err_t sc64_load_file (char *file_path, uint32_t rom_offset, uint32_t file_offset) {
     FIL fil;
     UINT br;
@@ -769,19 +783,37 @@ static flashcart_err_t sc64_get_voltage_temperature (uint16_t *voltage_mv, int16
     return FLASHCART_OK;
 }
 
+static flashcart_err_t sc64_get_input_voltage (uint16_t *input_voltage_mv) {
+    int16_t temperature_deci_c;
+    return sc64_get_voltage_temperature(input_voltage_mv, &temperature_deci_c);
+}
+
+static flashcart_err_t sc64_get_temperature (int16_t *temperature_deci_c) {
+    uint16_t input_voltage_mv;
+    return sc64_get_voltage_temperature(&input_voltage_mv, temperature_deci_c);
+}
+
 static flashcart_t flashcart_sc64 = {
     .init = sc64_init,
     .deinit = sc64_deinit,
     .has_feature = sc64_has_feature,
+    .get_name = sc64_get_name,
     .get_firmware_version = sc64_get_firmware_version,
+    .rom_write_capacity = MiB(64) - KiB(128),
     .load_rom = sc64_load_rom,
+    .read_rom = sc64_read_rom,
+    .overwrite_rom = sc64_overwrite_rom,
     .load_file = sc64_load_file,
     .load_save = sc64_load_save,
     .load_64dd_ipl = sc64_load_64dd_ipl,
     .load_64dd_disk = sc64_load_64dd_disk,
     .load_64dd_disks = sc64_load_64dd_disks,
     .get_button_state = sc64_get_button_state,
-    .get_voltage_temperature = sc64_get_voltage_temperature,
+    .get_input_voltage = sc64_get_input_voltage,
+    .get_battery_voltage = NULL,
+    .get_temperature = sc64_get_temperature,
+    // Standard readings are supplied by the typed callbacks above.
+    .get_diagnostics = NULL,
     .set_save_type = sc64_set_save_type,
     .set_save_writeback = sc64_set_save_writeback,
     .set_next_boot_mode = sc64_set_bootmode,
