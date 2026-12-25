@@ -40,7 +40,7 @@ Files are made available:
 ## Release Notes 202x-vNext
 
 - **New Features**
-	- None.
+	- Added a "Select Save File" option to the ROM options menu. It lists the save files in the ROM's save folder so a save from a differently named copy of the ROM can be used. The chosen file is copied over the ROM's own save file, and the save it replaces is kept as a normal "(backup N)" save file that can be restored the same way.
 
 - **Bug Fixes**
 	- None.
