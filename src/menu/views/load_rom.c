@@ -1493,9 +1493,9 @@ void view_load_rom_display (menu_t *menu, surface_t *display) {
 
     if (menu->next_mode != MENU_MODE_LOAD_ROM && menu->next_mode != MENU_MODE_DATEL_CODE_EDITOR) {
         // Preserve history/favorite context across a round-trip to the full description
-        // view, so view_load_rom_init() reloads the same ROM entry when we return,
-        // rather than falling back to whatever is currently selected in the browser.
-        if (menu->next_mode != MENU_MODE_TEXT_VIEWER) {
+        // or save picker view, so view_load_rom_init() reloads the same ROM entry when we
+        // return, rather than falling back to whatever is currently selected in the browser.
+        if (menu->next_mode != MENU_MODE_TEXT_VIEWER && menu->next_mode != MENU_MODE_SAVE_PICKER) {
             menu->load.load_history_id = -1;
             menu->load.load_favorite_id = -1;
         }
