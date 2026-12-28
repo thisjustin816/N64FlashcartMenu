@@ -13,9 +13,9 @@ env:
   # The files inside the package keep their original names (menu.bin, sc64menu.n64, ...)
   # because the flashcarts and the menu's file browser expect exactly those names.
   RELEASE_NAME: N64FlashcartMenu-jb
-  # The upstream release this fork is based on. Bump it when updating to a newer one;
-  # it is shown on the Credits screen as "<version>-jb".
-  VERSION: 0.4.0
+  # Fork version based on upstream 0.4.0.
+  # It is shown on the Credits screen as "<version>-jb".
+  VERSION: 0.4.1
 
 jobs:
   build-menu:

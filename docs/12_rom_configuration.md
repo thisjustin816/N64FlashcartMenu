@@ -40,12 +40,14 @@ Games that have been programmed to include an internal save system might use var
 For more detailed information regarding the various saving methods, please visit [micro-64.com's game save database](http://micro-64.com/database/gamesave.shtml)
 
 #### Select save file
-If you have a save file that belongs to a differently named copy of the ROM (for example a different region or revision, or a ROM hack), use the **Select Save File** option in the ROM options menu. It lists the save files in the ROM's save folder.
+Open **Select Save File** in ROM options to use a save from another copy of the game. The picker lists up to 256 save files in the folder this ROM uses.
 
-Choosing one copies it over the save file this ROM normally uses, so the ROM keeps its own file name and the original file is left untouched. If the ROM already has a save file, it is first kept as `<name> (backup N).sav` in the same folder. Backups appear in the same list, so an earlier save can be restored from the menu in the same way.
+When you confirm, the menu copies the selected file to a temporary file in the same folder. After the copy finishes, it moves any current save to `<name> (backup N).sav` and puts the copy at the ROM's usual save path. Long backup names are shortened to fit. The selected file stays unchanged.
+
+To restore a backup, select it in the picker. If the folder already contains 256 or more saves, move some to another folder before replacing an existing save so the new backup fits in the list. If power fails during replacement, check for a numbered backup before launching the game.
 
 > [!WARNING]
-> The menu warns if the chosen file's size does not match the ROM's save type. Using a save file from a different game can corrupt it.
+> The menu warns when a file differs from the expected size for a known save type. A matching size does not guarantee compatibility.
 
 #### TV Region type
 All ROMs are generally programmed to work with a single type of television output setting, whether it's NTSC, PAL or MPAL or their multiple variants.

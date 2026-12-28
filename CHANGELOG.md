@@ -37,7 +37,13 @@ Files are made available:
 - None.
 
 
-## Release Notes 202x-vNext
+## Release Notes 0.4.1-jb
+
+- Select Save File stages the copy before moving the current save to a numbered backup. If installation fails, the menu attempts to restore the original.
+- The picker shortens long backup names and checks for collisions. It asks you to move saves out of a full folder before replacing an existing save.
+- The picker stops safely if it cannot allocate the current save name or list entries.
+
+## Release Notes 0.4.0-jb
 
 - **New Features**
 	- Added a "Select Save File" option to the ROM options menu. It lists the save files in the ROM's save folder so a save from a differently named copy of the ROM can be used. The chosen file is copied over the ROM's own save file, and the save it replaces is kept as a normal "(backup N)" save file that can be restored the same way.
