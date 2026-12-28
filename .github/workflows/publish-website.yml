@@ -53,7 +53,7 @@ jobs:
 
   deploy-pages:
     needs: docs-build
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop-docs' || github.event_name == 'release'
+    if: github.repository != 'thisjustin816/N64FlashcartMenu' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop-docs' || github.event_name == 'release')
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
