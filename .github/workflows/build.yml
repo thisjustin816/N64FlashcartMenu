@@ -15,7 +15,7 @@ env:
   RELEASE_NAME: N64FlashcartMenu-jb
   # Fork version based on upstream 0.4.0.
   # It is shown on the Credits screen as "<version>-jb".
-  VERSION: 0.4.1
+  VERSION: 0.4.2
 
 jobs:
   build-menu:

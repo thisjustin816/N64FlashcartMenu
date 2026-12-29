@@ -37,6 +37,13 @@ Files are made available:
 - None.
 
 
+## Release Notes 0.4.2-jb
+
+- If the SD card reports an error after moving the current save to a numbered backup, **Select Save File** checks both names. It tries to restore the original only when the usual path is missing and the backup is a writable file of the original size.
+- If the menu cannot confirm what happened, it stops and asks you to check the files before playing. Keep both copies until you have checked them on a computer.
+
+This recovery runs only while the menu is handling the error. It does not run after power loss or a restart. Keep a separate copy of important saves.
+
 ## Release Notes 0.4.1-jb
 
 - Select Save File stages the copy before moving the current save to a numbered backup. If installation fails, the menu attempts to restore the original.
